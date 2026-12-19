@@ -121,7 +121,7 @@ const JUNK=['挖到一隻左腳的襪子。右腳下落不明。','挖到去年�
 const WORDS=['沒什麼味道','好像有一點點','有緞帶的味道','很近了','超級近！','就在鼻子下面！'];
 
 
-let Q=1.5,grainTile=null,slow=[];
+let Q=2,grainTile=null,slow=[],playAt=0;
 let W=390,H=700,S=1,D=1,hy=280,top_=330,bot=560,T=0,last=0,night=0,nightTo=0,dirty=true;
 let mode='start',found=[],digs=0,spots=[],holes=[],parts=[],steps=[],flakes=[],fw=[],big=null,open_=null,level=0,tick=0,muted=false,busy=0;
 const pop={},SHOW=4.4;let show=null,shows=[];
@@ -173,8 +173,10 @@ const now_={i:0,e:0,t0:0,s:null},keyUp=()=>1;
 
 /* 真的木吉他錄音（Meta Steel Guitar，Meta Creative Audio 錄製，CC0）：每個音都來自它真正所在的那條弦 */
 const strings={};let wood,ready=false;const ring=[{},{}];
-async function tuneUp(){try{if(!$('gtr'))await new Promise(ok=>document.addEventListener('DOMContentLoaded',ok,{once:true}));const J=JSON.parse($('gtr').textContent);await Promise.allSettled(Object.entries(J).map(async([k,[c,d]])=>{const u=Uint8Array.from(atob(d),x=>x.charCodeAt(0)),bf=await new Promise((ok,no)=>ac.decodeAudioData(u.buffer,ok,no)),q=bf.getChannelData(0);
-  let hi=0;for(const v of q)hi=Math.max(hi,Math.abs(v));let o=0;while(Math.abs(q[o])<hi*.05)o++;const [s,m]=k.split(':').map(Number);strings[k]={bf,s,p:m+c/100,o:Math.max(0,o/bf.sampleRate-.002)}}));ready=Object.keys(strings).length>0;now_.t0=ac.currentTime+.15}catch(e){}}
+/* 錄音資料在檔案最後面，要等整份下載完才讀 */
+async function tuneUp(n=0){if(document.readyState==='loading')await new Promise(ok=>document.addEventListener('DOMContentLoaded',ok,{once:true}));try{const J=JSON.parse($('gtr').textContent);await Promise.allSettled(Object.entries(J).map(async([k,[c,d]])=>{const u=Uint8Array.from(atob(d),x=>x.charCodeAt(0)),bf=await new Promise((ok,no)=>ac.decodeAudioData(u.buffer,ok,no)),q=bf.getChannelData(0);
+  let hi=0;for(const v of q)hi=Math.max(hi,Math.abs(v));let o=0;while(Math.abs(q[o])<hi*.05)o++;const [s,m]=k.split(':').map(Number);strings[k]={bf,s,p:m+c/100,o:Math.max(0,o/bf.sampleRate-.002)}}));ready=Object.keys(strings).length>0;now_.t0=ac.currentTime+.15}catch(e){}
+ if(!ready&&n<5)setTimeout(()=>tuneUp(n+1),1200)}
 /* g：0 是伴奏吉他、1 是旋律吉他。同一把吉他的同一條弦，新的音會把舊的音切掉，跟真的吉他一樣 */
 function pluck(s,m,t,v,g=0,l=2.2){const k=strings[s+':'+m]||Object.values(strings).filter(z=>z.s===s).reduce((a,z)=>Math.abs(z.p-m)<Math.abs(a.p-m)?z:a);
  const src=ac.createBufferSource(),a=ac.createGain();src.buffer=k.bf;src.playbackRate.value=2**((m-k.p)/12);v*=.9+Math.random()*.2;t=Math.max(ac.currentTime,t);
@@ -524,7 +526,7 @@ function draw(){
  c.width=192;c.height=120;x.fillStyle='#8f1720';x.fillRect(0,0,192,120);x.lineCap='round';x.lineWidth=4.6;P.forEach((w,j)=>[...w].forEach((p,i)=>{x.strokeStyle=p==='#'?'#fff3dd':'#bf2a34';x.beginPath();x.moveTo(i*12+2.5,j*12+2);x.lineTo(i*12+6,j*12+9);x.lineTo(i*12+9.5,j*12+2);x.stroke()}));$('knit').style.backgroundImage=`url(${c.toDataURL()})`}
 /* 手機跟不上時自動降低一點解析度，讓畫面保持順暢 */
 function frame(t){const raw=(t-last)/1000||0,dt=Math.min(.05,raw);last=t;step(dt);draw();
- if(mode!=='start'&&Q>1&&!document.hidden&&raw>0&&raw<.5){slow.push(raw);if(slow.length>=90){const m=slow.sort((a,z)=>a-z)[45];slow=[];if(m>.022){Q=Q>1.3?1.25:1;size()}}}
+ if(mode==='start'||!ready)playAt=t;else if(Q>1.5&&!document.hidden&&t-playAt>5000&&raw>0&&raw<.5){slow.push(raw);if(slow.length>=120){const m=slow.sort((a,z)=>a-z)[60];slow=[];if(m>.024){Q=1.5;size()}}}
  requestAnimationFrame(frame)}
 
 /* ---------- 操作 ---------- */
