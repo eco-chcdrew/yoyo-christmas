@@ -562,7 +562,7 @@ $('mute').onclick=()=>{muted=!muted;wake();if(master)master.gain.setTargetAtTime
 $('music').onclick=()=>{mus=!mus;wake();if(bus)bus.gain.setTargetAtTime(mus?.85:0,ac.currentTime,.12);muteIcon()};
 $('again').onclick=()=>{$('card').close();night=0;dirty=true;begin()};
 $('stay').onclick=()=>$('card').close();
-$('card').addEventListener('close',()=>{if(mode==='end')say('雪地慢慢看。按「再看卡片」可以再讀一次。');if(mode==='end')$('dig').textContent='再看卡片'});
+$('card').addEventListener('close',()=>{if(mode==='end')say('');if(mode==='end')$('dig').textContent='再看卡片'});
 $('dig').addEventListener('click',()=>{if(mode==='end'&&$('dig').textContent==='再看卡片')showCard()});
 $('again').addEventListener('click',()=>{$('dig').textContent='挖挖看'});
 const ro=new ResizeObserver(size);ro.observe(cv);
